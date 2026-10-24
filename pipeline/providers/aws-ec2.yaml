@@ -20,10 +20,6 @@ aws-ec2-provision:
     - .provision-tofu-template
 
 aws-ec2-tear-down:
-  needs:
-    - job: aws-ec2-provision
-      artifacts: false
-      optional: true
   environment:
     name: ${ENVIRONMENT_NAME}
     action: stop

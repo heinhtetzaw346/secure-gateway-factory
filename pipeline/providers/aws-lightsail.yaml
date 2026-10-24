@@ -20,10 +20,6 @@ aws-lightsail-provision:
     - .provision-tofu-template
 
 aws-lightsail-tear-down:
-  needs:
-    - job: aws-lightsail-provision
-      artifacts: false
-      optional: true
   environment:
     name: ${ENVIRONMENT_NAME}
     action: stop
