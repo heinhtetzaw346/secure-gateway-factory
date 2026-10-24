@@ -18,6 +18,16 @@ Custom container images are used for the pipeline jobs.
 |fureasu346/opentofu:v1.11.5|[link](https://hub.docker.com/repository/docker/fureasu346/opentofu/tags/v1.11.5)|[repo link](https://github.com/FuReAsu/docker/tree/main/opentofu)|
 |fureasu346/pipeline-util:v1|[link](https://hub.docker.com/repository/docker/fureasu346/pipeline-util/tags/v1)|[repo link](https://github.com/FuReAsu/docker/tree/main/pipeline-util)|
 
+## Gateway Installation Scripts
+
+The pipeline uses upstream open-source installation scripts to deploy the gateway services:
+
+|Service|Upstream Repository|Installation Script Source|
+|---|---|---|
+|OpenVPN|[angristan/openvpn-install](https://github.com/angristan/openvpn-install)|[openvpn-install.sh (cad603c)](https://raw.githubusercontent.com/angristan/openvpn-install/cad603c484acab3cfeb53d322e9590d7ff75fe96/openvpn-install.sh)|
+|Outline Server|[Jigsaw-Code/outline-apps](https://github.com/Jigsaw-Code/outline-apps)|[install_server.sh](https://raw.githubusercontent.com/Jigsaw-Code/outline-apps/master/server_manager/install_scripts/install_server.sh)|
+
+
 
 ## Pipeline Flow
 
@@ -103,6 +113,33 @@ Configurable in the `install-tools` prepare job.
 - AWS Lightsail
 - GCP
 - DigitalOcean
+
+## Regional & Instance Availability Notes
+
+### AWS EC2
+- **T2 Instance Availability**: `t2` instance types (`t2.micro`, `t2.small`, `t2.medium`) run on older Xen-based hardware and are **unavailable** in newer Nitro-only regions. Use `t3` instances (`t3.micro`, `t3.small`, `t3.medium`) instead for the following 19 regions:
+  - `eu-north-1` (Stockholm — default enabled, but Nitro-only)
+  - All 18 opt-in regions: `af-south-1`, `ap-east-1`, `ap-east-2`, `ap-south-2`, `ap-southeast-3`, `ap-southeast-4`, `ap-southeast-5`, `ap-southeast-6`, `ap-southeast-7`, `ca-west-1`, `eu-central-2`, `eu-south-1`, `eu-south-2`, `il-central-1`, `me-south-1`, `me-south-2`, `me-central-1`, `mx-central-1`
+- **Opt-In Regions (Manual Activation Required)**: Commercial regions launched on or after March 20, 2019 are disabled by default in AWS accounts. They must be manually activated in the AWS Console (**Account Settings > AWS Regions**) or via CLI (`aws account enable-region --region-name <region>`):
+  - `af-south-1` (Cape Town), `ap-east-1` (Hong Kong), `ap-east-2` (Taipei), `ap-south-2` (Hyderabad), `ap-southeast-3` (Jakarta), `ap-southeast-4` (Melbourne), `ap-southeast-5` (Malaysia), `ap-southeast-6` (New Zealand), `ap-southeast-7` (Thailand), `ca-west-1` (Calgary), `eu-central-2` (Zurich), `eu-south-1` (Milan), `eu-south-2` (Spain), `il-central-1` (Tel Aviv), `me-south-1` (Bahrain), `me-south-2` (Saudi Arabia), `me-central-1` (UAE), `mx-central-1` (Mexico)
+- **Special Partitions (Independent Accounts Required)**:
+  - **AWS GovCloud (`us-gov-east-1`, `us-gov-west-1`)**: Requires dedicated AWS GovCloud credentials; standard commercial AWS credentials cannot access these regions.
+  - **AWS China (`cn-north-1`, `cn-northwest-1`)**: Requires a separate AWS China account (`amazonaws.cn`) and an ICP license from the Chinese government.
+
+### AWS Lightsail
+- **Opt-In Regions (Manual Activation Required)**: Lightsail is available in 19 project regions, but 4 regions require manual account opt-in activation before resources can be provisioned:
+  - `ap-east-1` (Hong Kong)
+  - `ap-southeast-3` (Jakarta)
+  - `ap-southeast-5` (Malaysia)
+  - `eu-south-2` (Spain)
+- **Bundle Availability**: All 7 generation-3 Linux bundles (`nano_3_0` through `2xlarge_3_0`) are available across all 19 supported regions once enabled.
+- **Data Transfer Allowance**: Monthly included data transfer quota is reduced by 50% in `ap-south-1` (Mumbai), `ap-southeast-2` (Sydney), `ap-southeast-3` (Jakarta), `ap-southeast-5` (Malaysia), `ap-east-1` (Hong Kong), and `sa-east-1` (São Paulo).
+
+### GCP (Google Cloud Platform)
+- **Machine Type Availability**: All shared-core machine types (`e2-micro`, `e2-small`, `e2-medium`) are globally available across all 42 supported project regions.
+- **Region Activation**: GCP public regions do not require manual opt-in activation; all are active once the Compute Engine API (`compute.googleapis.com`) is enabled.
+- **Default Quotas in Newer Regions**: Newer regions (e.g., `africa-south1`, `me-central1`, `me-central2`, `europe-north2`, `northamerica-south1`) or newly created billing accounts may have regional CPU or IP quotas set to `0` by default. If deployment fails with quota errors, request a quota increase via **Google Cloud Console > IAM & Admin > Quotas & System Limits**.
+- **Free Tier Eligibility**: Only `us-central1`, `us-east1`, and `us-west1` qualify for the Google Cloud "Always Free" `e2-micro` tier; instances in the other 39 regions incur standard billing.
 
 ## SSH Key
 
