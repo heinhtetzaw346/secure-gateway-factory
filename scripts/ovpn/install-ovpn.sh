@@ -21,7 +21,7 @@ sudo bash $INSTALL_FILE install --port "$OVPN_PORT" --dns google --mtu 1300 --mu
 echo "==> [CONFIG] Checking for extra configs to apply"
 if [ "${OVPN_CLIENT_TO_CLIENT}" = "true" ]; then
     echo "Enabling client-to-client in server conf"
-    sudo cat << EOF >> /etc/openvpn/server/server.conf
+    echo "client-to-client" | sudo tee -a /etc/openvpn/server/server.conf > /dev/null
   client-to-client
 EOF
 else
