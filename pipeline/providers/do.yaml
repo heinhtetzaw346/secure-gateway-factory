@@ -20,6 +20,7 @@ do-provision:
     - .provision-tofu-template
 
 do-tear-down:
+  needs: []
   environment:
     name: ${ENVIRONMENT_NAME}
     action: stop

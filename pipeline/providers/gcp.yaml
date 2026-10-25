@@ -20,6 +20,7 @@ gcp-provision:
     - .provision-tofu-template
 
 gcp-tear-down:
+  needs: []
   environment:
     name: ${ENVIRONMENT_NAME}
     action: stop
