@@ -1,4 +1,6 @@
-.ovpn-install-template: 
+.ovpn-install-template:
+  variables:
+    OVPN_CLIENT_TO_CLIENT: "false"
   stage: install
   script:
     - OVPN_PORT=$(jq -r '.values.outputs.randomized_ports.value[1]' ${INFO_FILE})
@@ -6,6 +8,7 @@
     - scp scripts/ovpn/install-ovpn.sh instance:.
     - ssh instance "
         OVPN_PORT=$OVPN_PORT
+        OVPN_CLIENT_TO_CLIENT=$OVPN_CLIENT_TO_CLIENT
         bash install-ovpn.sh
       "
     - echo "Cleaning up install script from remote instance"
