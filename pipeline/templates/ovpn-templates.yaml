@@ -3,7 +3,7 @@
     OVPN_CLIENT_TO_CLIENT: "false"
   stage: install
   script:
-    - OVPN_PORT=$(jq -r '.values.outputs.randomized_ports.value[1]' ${INFO_FILE})
+    - OVPN_PORT=$(jq -r '.values.outputs.ovpn_port.value // .values.outputs.randomized_ports.value[1]' ${INFO_FILE})
     - echo "Sending script file to remote instance"
     - scp scripts/ovpn/install-ovpn.sh instance:.
     - ssh instance "

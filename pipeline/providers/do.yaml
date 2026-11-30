@@ -3,12 +3,22 @@
   - if: '$PROVIDER == "do" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.do-outline-rules: &do-outline-rules
+  rules:
+  - if: '$PROVIDER == "do" && $OUTLINE == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
+.do-ovpn-rules: &do-ovpn-rules
+  rules:
+  - if: '$PROVIDER == "do" && $OVPN == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .do-tofu-template:
   <<: *do-rules
   variables:
     DO_REGION: "${REGION}"
     DO_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "DO_REGION,DO_INSTANCE_TYPE,DO_TOKEN,DO_IMPORT_SSH_KEY"
+    PROVIDER_VARS: "DO_REGION,DO_INSTANCE_TYPE,DO_TOKEN,DO_IMPORT_SSH_KEY,OUTLINE,OVPN,XRAY"
 
 do-provision:
   environment:
@@ -48,7 +58,7 @@ do-outline-install:
     - job: do-provision
       artifacts: true
       optional: false
-  <<: *do-rules
+  <<: *do-outline-rules
   extends: 
     - .outline-install-template
     - .remote-access-template
@@ -63,7 +73,7 @@ do-outline-key-generate:
     - job: do-provision
       artifacts: true
       optional: false
-  <<: *do-rules
+  <<: *do-outline-rules
   extends:
     - .outline-key-template
     - .remote-access-template
@@ -75,7 +85,7 @@ do-ovpn-install:
     - job: do-provision
       artifacts: true
       optional: false
-  <<: *do-rules
+  <<: *do-ovpn-rules
   extends:
     - .ovpn-install-template
     - .remote-access-template
@@ -90,7 +100,7 @@ do-ovpn-key-generate:
     - job: do-provision
       artifacts: true
       optional: false
-  <<: *do-rules
+  <<: *do-ovpn-rules
   extends:
     - .ovpn-key-template
     - .remote-access-template

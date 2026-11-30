@@ -22,7 +22,7 @@ locals {
   port_strings = [for p in local.port_pool : tostring(p)]
 }
 
-//Shuffle the list and get 3 results
+//Shuffle the list and get 2 results (index 0 = Outline, index 1 = OpenVPN)
 resource "random_shuffle" "vpn_ports" {
   input        = sensitive(local.port_strings)
   result_count = 2
@@ -30,6 +30,12 @@ resource "random_shuffle" "vpn_ports" {
   keepers = {
     seed = random_uuid.seed.result
   }
+}
+
+locals {
+  outline_port  = var.outline ? random_shuffle.vpn_ports.result[0] : null
+  ovpn_port     = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
+  enabled_ports = compact([local.outline_port, local.ovpn_port])
 }
 
 //SSH public key import logic
@@ -68,9 +74,19 @@ resource "digitalocean_firewall" "vpn-factory-firewall" {
     source_addresses = ["0.0.0.0/0", "::/0"]
   }
 
-  // VPN ports
+  // Xray REALITY
   dynamic "inbound_rule" {
-    for_each = setproduct(slice(random_shuffle.vpn_ports.result, 0, 2), ["tcp", "udp"])
+    for_each = var.xray ? [443] : []
+    content {
+      protocol         = "tcp"
+      port_range       = tostring(inbound_rule.value)
+      source_addresses = ["0.0.0.0/0", "::/0"]
+    }
+  }
+
+  // VPN ports (Outline / OpenVPN)
+  dynamic "inbound_rule" {
+    for_each = setproduct(local.enabled_ports, ["tcp", "udp"])
     content {
       port_range = inbound_rule.value[0]
       protocol = inbound_rule.value[1]

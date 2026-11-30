@@ -27,3 +27,21 @@ variable "import_ssh_key" {
   default = true
   description = "Set to false if another DO instance in the same account is already running"
 }
+
+variable "outline" {
+  type        = bool
+  default     = true
+  description = "Open randomized firewall port for Outline"
+}
+
+variable "ovpn" {
+  type        = bool
+  default     = false
+  description = "Open randomized firewall port for OpenVPN"
+}
+
+variable "xray" {
+  type        = bool
+  default     = false
+  description = "Open TCP port 443 for Xray REALITY"
+}

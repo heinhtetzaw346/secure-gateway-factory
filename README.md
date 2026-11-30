@@ -52,6 +52,9 @@ These are selected when triggering the pipeline via the Gitlab CI dropdown UI.
 |`cloud-provider`|`aws-ec2`|Cloud provider to use (`aws-ec2`, `aws-lightsail`, `gcp`, `do`)|
 |`region`|Provider-specific|Regional deployment target|
 |`instance-type`|Provider-specific|VPN server instance type|
+|`outline`|`true`|Enable Outline firewall port and pipeline jobs (`true`/`false`)|
+|`ovpn`|`false`|Enable OpenVPN firewall port and pipeline jobs (`true`/`false`)|
+|`xray`|`false`|Enable TCP port 443 firewall rule for Xray REALITY (`true`/`false`)|
 
 ### Provider Variables
 

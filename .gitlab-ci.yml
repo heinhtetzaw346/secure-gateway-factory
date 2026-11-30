@@ -57,6 +57,21 @@ spec:
         - if: $[[ inputs.cloud-provider ]] == 'do'
           default: 's-1vcpu-1gb'
           options: ['s-1vcpu-1gb', 's-1vcpu-512mb-10gb', 's-1vcpu-2gb']
+    outline:
+      type: string
+      default: 'true'
+      description: "Enable Outline firewall port and pipeline jobs"
+      options: ['true', 'false']
+    ovpn:
+      type: string
+      default: 'false'
+      description: "Enable OpenVPN firewall port and pipeline jobs"
+      options: ['true', 'false']
+    xray:
+      type: string
+      default: 'false'
+      description: "Enable TCP 443 firewall port for Xray REALITY"
+      options: ['true', 'false']
 ---
 stages:
   - provision
@@ -73,6 +88,9 @@ variables:
   PROVIDER: $[[ inputs.cloud-provider ]]
   REGION: $[[ inputs.region ]]
   INSTANCE_TYPE: $[[ inputs.instance-type ]]
+  OUTLINE: $[[ inputs.outline ]]
+  OVPN: $[[ inputs.ovpn ]]
+  XRAY: $[[ inputs.xray ]]
   ENVIRONMENT_NAME: $[[ inputs.cloud-provider ]]-$[[ inputs.region ]]-${CI_PIPELINE_IID}
 
 include:
