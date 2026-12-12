@@ -1,5 +1,6 @@
 variable "credentials" {
   description = "gcloud auth key"
+  default = ""
 }
 
 variable "project" {
