@@ -11,9 +11,21 @@ output "ovpn_port" {
 }
 
 output "randomized_ports" {
-  value = local.enabled_ports
+  value = length(local.enabled_ports) > 0 ? local.enabled_ports : null
 }
 
 output "randomized_uuid" {
   value = random_id.suffix.hex
+}
+
+output "outline" {
+  value = var.outline
+}
+
+output "ovpn" {
+  value = var.ovpn
+}
+
+output "xray" {
+  value = var.xray
 }

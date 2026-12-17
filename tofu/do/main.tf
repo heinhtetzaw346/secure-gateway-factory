@@ -33,9 +33,12 @@ resource "random_shuffle" "vpn_ports" {
 }
 
 locals {
-  outline_port  = var.outline ? random_shuffle.vpn_ports.result[0] : null
-  ovpn_port     = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
-  enabled_ports = compact([local.outline_port, local.ovpn_port])
+  outline_port = var.outline ? random_shuffle.vpn_ports.result[0] : null
+  ovpn_port    = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
+
+  // Use a for expression instead of compact() so this remains a tuple,
+  // not a list. Tuple values render as raw values in output/state.
+  enabled_ports = [for p in [local.outline_port, local.ovpn_port] : p if p != null]
 }
 
 //SSH public key import logic
