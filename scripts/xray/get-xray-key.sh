@@ -146,6 +146,14 @@ if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
     if [ -f "$KEY_PNG" ]; then
         chown "$SUDO_USER:$KEY_OWNER_GROUP" "$KEY_PNG"
     fi
+
+    # The first sudo run creates the shared keys/ parent as root. Hand it back
+    # to the SSH user so other key scripts can create their own subdirectories.
+    case "$KEY_DIR" in
+        "/home/${SUDO_USER}/"*)
+            chown "$SUDO_USER:$KEY_OWNER_GROUP" "$(dirname "$KEY_DIR")"
+            ;;
+    esac
 fi
 
 echo "==> [SUCCESS] Xray client key generated."
