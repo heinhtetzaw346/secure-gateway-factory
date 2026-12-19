@@ -9,8 +9,20 @@ if [[ ! "$KEY_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
     exit 1
 fi
 
+if [ "$(id -u)" -ne 0 ]; then
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "[ERROR] Run this script as root or install sudo."
+        exit 1
+    fi
+    echo "==> [CONFIG] Re-running with sudo..."
+    exec sudo --preserve-env=KEY_NAME,XRAY_SERVER_IP,XRAY_STATE_DIR,XRAY_KEY_DIR bash "$0" "$@"
+fi
+
 XRAY_STATE_DIR="${XRAY_STATE_DIR:-/root/xray}"
 STATE_FILE="${XRAY_STATE_DIR}/state.json"
+if [ -z "${XRAY_KEY_DIR:-}" ] && [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
+    XRAY_KEY_DIR="/home/${SUDO_USER}/keys/xray"
+fi
 KEY_DIR="${XRAY_KEY_DIR:-/root/keys/xray}"
 XRAY_SERVER_IP="${XRAY_SERVER_IP:-}"
 
@@ -126,6 +138,14 @@ if command -v qrencode >/dev/null 2>&1; then
     chmod 600 "$KEY_PNG"
 else
     echo "==> [SKIP] qrencode is not installed; skipping QR generation."
+fi
+
+if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
+    KEY_OWNER_GROUP="$(id -gn "$SUDO_USER")"
+    chown "$SUDO_USER:$KEY_OWNER_GROUP" "$KEY_DIR" "$KEY_JSON" "$KEY_LINK"
+    if [ -f "$KEY_PNG" ]; then
+        chown "$SUDO_USER:$KEY_OWNER_GROUP" "$KEY_PNG"
+    fi
 fi
 
 echo "==> [SUCCESS] Xray client key generated."

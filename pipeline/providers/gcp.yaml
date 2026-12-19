@@ -3,12 +3,17 @@
   - if: '$PROVIDER == "gcp" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.gcp-xray-rules: &gcp-xray-rules
+  rules:
+  - if: '$PROVIDER == "gcp" && $XRAY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .gcp-tofu-template:
   <<: *gcp-rules
   variables:
     GCP_REGION: "${REGION}"
     GCP_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "GCP_REGION,GCP_INSTANCE_TYPE,GCP_CREDENTIALS,GCP_PROJECT,GCP_NETWORK_TIER"
+    PROVIDER_VARS: "GCP_REGION,GCP_INSTANCE_TYPE,GCP_CREDENTIALS,GCP_PROJECT,GCP_NETWORK_TIER,XRAY,XRAY_PORT"
 
 gcp-provision:
   environment:
@@ -93,6 +98,33 @@ gcp-ovpn-key-generate:
   <<: *gcp-rules
   extends:
     - .ovpn-key-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $GCP_SSH_USER
+
+gcp-xray-install:
+  needs:
+    - job: gcp-provision
+      artifacts: true
+      optional: false
+  <<: *gcp-xray-rules
+  extends:
+    - .xray-install-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $GCP_SSH_USER
+
+gcp-xray-key-generate:
+  needs:
+    - job: gcp-xray-install
+      artifacts: false
+      optional: false
+    - job: gcp-provision
+      artifacts: true
+      optional: false
+  <<: *gcp-xray-rules
+  extends:
+    - .xray-key-template
     - .remote-access-template
   variables:
     SSH_USER: $GCP_SSH_USER

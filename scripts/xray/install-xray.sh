@@ -17,8 +17,12 @@ BINARY="/usr/local/bin/xray"
 SERVICE_FILE="/etc/systemd/system/xray.service"
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "[ERROR] Run this script as root."
-    exit 1
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "[ERROR] Run this script as root or install sudo."
+        exit 1
+    fi
+    echo "==> [CONFIG] Re-running with sudo..."
+    exec sudo --preserve-env=XRAY_PORT,XRAY_DEST,XRAY_SNI,XRAY_VERSION,XRAY_STATE_DIR,XRAY_SERVICE_USER,XRAY_SERVICE_GROUP bash "$0" "$@"
 fi
 
 echo "==> [CONFIG] Checking required variables and tools..."

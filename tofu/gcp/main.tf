@@ -115,6 +115,14 @@ resource "google_compute_firewall" "vpn-factory-firewall" {
     ports = ["22"]
   }
 
+  dynamic "allow" {
+    for_each = var.xray ? [var.xray_port] : []
+    content {
+      protocol = "tcp"
+      ports = [tostring(allow.value)]
+    }
+  }
+
   allow {
     protocol = "tcp"
     ports = slice(random_shuffle.vpn_ports.result, 0, 2)

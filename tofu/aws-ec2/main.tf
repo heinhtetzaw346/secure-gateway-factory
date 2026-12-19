@@ -106,6 +106,17 @@ resource "aws_vpc_security_group_ingress_rule" "allow-ssh-ing" {
   cidr_ipv4 = "0.0.0.0/0"
 }
 
+// Xray REALITY
+resource "aws_vpc_security_group_ingress_rule" "xray-ingress" {
+  count = var.xray ? 1 : 0
+
+  security_group_id = aws_security_group.vpn-factory-sg.id
+  ip_protocol = "tcp"
+  from_port = var.xray_port
+  to_port = var.xray_port
+  cidr_ipv4 = "0.0.0.0/0"
+}
+
 resource "aws_vpc_security_group_egress_rule" "allow-all-eg" {
   security_group_id = aws_security_group.vpn-factory-sg.id
   ip_protocol = "-1"

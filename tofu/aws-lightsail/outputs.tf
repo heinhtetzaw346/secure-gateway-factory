@@ -12,3 +12,11 @@ output "randomized_ports" {
 output "randomized_uuid" {
   value = random_id.suffix.hex
 }
+
+output "xray" {
+  value = var.xray
+}
+
+output "xray_port" {
+  value = var.xray_port
+}

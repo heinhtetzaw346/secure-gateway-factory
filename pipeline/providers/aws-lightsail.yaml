@@ -3,12 +3,17 @@
   - if: '$PROVIDER == "aws-lightsail" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.aws-lightsail-xray-rules: &aws-lightsail-xray-rules
+  rules:
+  - if: '$PROVIDER == "aws-lightsail" && $XRAY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .aws-lightsail-tofu-template:
   <<: *aws-lightsail-rules
   variables:
     AWS_LIGHTSAIL_REGION: "${REGION}"
     AWS_LIGHTSAIL_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "AWS_LIGHTSAIL_REGION,AWS_LIGHTSAIL_INSTANCE_TYPE,AWS_ACCESS_KEY,AWS_SECRET_KEY"
+    PROVIDER_VARS: "AWS_LIGHTSAIL_REGION,AWS_LIGHTSAIL_INSTANCE_TYPE,AWS_ACCESS_KEY,AWS_SECRET_KEY,XRAY,XRAY_PORT"
 
 aws-lightsail-provision:
   environment:
@@ -93,6 +98,33 @@ aws-lightsail-ovpn-key-generate:
   <<: *aws-lightsail-rules
   extends:
     - .ovpn-key-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $AWS_LIGHTSAIL_SSH_USER
+
+aws-lightsail-xray-install:
+  needs:
+    - job: aws-lightsail-provision
+      artifacts: true
+      optional: false
+  <<: *aws-lightsail-xray-rules
+  extends:
+    - .xray-install-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $AWS_LIGHTSAIL_SSH_USER
+
+aws-lightsail-xray-key-generate:
+  needs:
+    - job: aws-lightsail-xray-install
+      artifacts: false
+      optional: false
+    - job: aws-lightsail-provision
+      artifacts: true
+      optional: false
+  <<: *aws-lightsail-xray-rules
+  extends:
+    - .xray-key-template
     - .remote-access-template
   variables:
     SSH_USER: $AWS_LIGHTSAIL_SSH_USER

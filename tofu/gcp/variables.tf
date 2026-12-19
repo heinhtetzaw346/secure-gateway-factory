@@ -32,3 +32,20 @@ variable "network_tier" {
   description = "gcloud network tier to use for instance"
   default = "STANDARD"
 }
+
+variable "xray" {
+  type        = bool
+  default     = false
+  description = "Open the configured TCP port for Xray REALITY"
+}
+
+variable "xray_port" {
+  type        = number
+  default     = 443
+  description = "TCP port for Xray REALITY"
+
+  validation {
+    condition     = var.xray_port >= 1 && var.xray_port <= 65535
+    error_message = "xray_port must be between 1 and 65535."
+  }
+}

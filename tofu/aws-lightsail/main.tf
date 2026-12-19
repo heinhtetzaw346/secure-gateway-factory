@@ -72,6 +72,17 @@ resource "aws_lightsail_instance_public_ports" "vpn-factory-fw" {
     cidrs     = ["0.0.0.0/0"]
   }
 
+  // Xray REALITY
+  dynamic "port_info" {
+    for_each = var.xray ? [var.xray_port] : []
+    content {
+      protocol  = "tcp"
+      from_port = port_info.value
+      to_port   = port_info.value
+      cidrs     = ["0.0.0.0/0"]
+    }
+  }
+
   // Dynamic TCP VPN Ports
   dynamic "port_info" {
     for_each = random_shuffle.vpn_ports.result
