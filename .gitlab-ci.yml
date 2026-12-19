@@ -70,7 +70,7 @@ spec:
     xray:
       type: string
       default: 'false'
-      description: "Enable TCP 443 Xray REALITY and related pipeline jobs"
+      description: "Enable Xray REALITY and related pipeline jobs"
       options: ['true', 'false']
 ---
 stages:
