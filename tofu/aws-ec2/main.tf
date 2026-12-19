@@ -43,6 +43,12 @@ resource "random_shuffle" "vpn_ports" {
   }
 }
 
+locals {
+  outline_port  = var.outline ? random_shuffle.vpn_ports.result[0] : null
+  ovpn_port     = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
+  enabled_ports = [for p in [local.outline_port, local.ovpn_port] : p if p != null]
+}
+
 //Create Keypair
 resource "aws_key_pair" "vpn-factory-key" {
   key_name = "vpn-factory-key-${random_id.suffix.hex}"
@@ -125,15 +131,15 @@ resource "aws_vpc_security_group_egress_rule" "allow-all-eg" {
 
 //Ingress rules for randomized ports
 resource "aws_vpc_security_group_ingress_rule" "vpn-ingress" {
-  count = 4
+  count = length(local.enabled_ports) * 2
 
   security_group_id = aws_security_group.vpn-factory-sg.id
   cidr_ipv4         = "0.0.0.0/0"
-  
+
   ip_protocol = count.index % 2 == 0 ? "tcp" : "udp"
 
-  from_port = random_shuffle.vpn_ports.result[floor(count.index / 2)]
-  to_port   = random_shuffle.vpn_ports.result[floor(count.index / 2)]
+  from_port = local.enabled_ports[floor(count.index / 2)]
+  to_port   = local.enabled_ports[floor(count.index / 2)]
 }
 
 //EC2 Instance

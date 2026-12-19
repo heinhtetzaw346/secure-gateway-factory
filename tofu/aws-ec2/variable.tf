@@ -36,6 +36,18 @@ variable "vpc_cidr" {
   description = "VPC cidr /24"
 }
 
+variable "outline" {
+  type        = bool
+  default     = true
+  description = "Open randomized firewall port for Outline"
+}
+
+variable "ovpn" {
+  type        = bool
+  default     = false
+  description = "Open randomized firewall port for OpenVPN"
+}
+
 variable "xray" {
   type        = bool
   default     = false

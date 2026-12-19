@@ -3,6 +3,16 @@
   - if: '$PROVIDER == "aws-lightsail" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.aws-lightsail-outline-rules: &aws-lightsail-outline-rules
+  rules:
+  - if: '$PROVIDER == "aws-lightsail" && $OUTLINE == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
+.aws-lightsail-ovpn-rules: &aws-lightsail-ovpn-rules
+  rules:
+  - if: '$PROVIDER == "aws-lightsail" && $OVPN == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .aws-lightsail-xray-rules: &aws-lightsail-xray-rules
   rules:
   - if: '$PROVIDER == "aws-lightsail" && $XRAY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
@@ -13,7 +23,7 @@
   variables:
     AWS_LIGHTSAIL_REGION: "${REGION}"
     AWS_LIGHTSAIL_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "AWS_LIGHTSAIL_REGION,AWS_LIGHTSAIL_INSTANCE_TYPE,AWS_ACCESS_KEY,AWS_SECRET_KEY,XRAY,XRAY_PORT"
+    PROVIDER_VARS: "AWS_LIGHTSAIL_REGION,AWS_LIGHTSAIL_INSTANCE_TYPE,AWS_ACCESS_KEY,AWS_SECRET_KEY,OUTLINE,OVPN,XRAY,XRAY_PORT"
 
 aws-lightsail-provision:
   environment:
@@ -53,7 +63,7 @@ aws-lightsail-outline-install:
     - job: aws-lightsail-provision
       artifacts: true
       optional: false
-  <<: *aws-lightsail-rules
+  <<: *aws-lightsail-outline-rules
   extends: 
     - .outline-install-template
     - .remote-access-template
@@ -68,7 +78,7 @@ aws-lightsail-outline-key-generate:
     - job: aws-lightsail-provision
       artifacts: true
       optional: false
-  <<: *aws-lightsail-rules
+  <<: *aws-lightsail-outline-rules
   extends:
     - .outline-key-template
     - .remote-access-template
@@ -80,7 +90,7 @@ aws-lightsail-ovpn-install:
     - job: aws-lightsail-provision
       artifacts: true
       optional: false
-  <<: *aws-lightsail-rules
+  <<: *aws-lightsail-ovpn-rules
   extends:
     - .ovpn-install-template
     - .remote-access-template
@@ -95,7 +105,7 @@ aws-lightsail-ovpn-key-generate:
     - job: aws-lightsail-provision
       artifacts: true
       optional: false
-  <<: *aws-lightsail-rules
+  <<: *aws-lightsail-ovpn-rules
   extends:
     - .ovpn-key-template
     - .remote-access-template

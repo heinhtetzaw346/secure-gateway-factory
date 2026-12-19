@@ -3,6 +3,16 @@
   - if: '$PROVIDER == "gcp" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.gcp-outline-rules: &gcp-outline-rules
+  rules:
+  - if: '$PROVIDER == "gcp" && $OUTLINE == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
+.gcp-ovpn-rules: &gcp-ovpn-rules
+  rules:
+  - if: '$PROVIDER == "gcp" && $OVPN == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .gcp-xray-rules: &gcp-xray-rules
   rules:
   - if: '$PROVIDER == "gcp" && $XRAY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
@@ -13,7 +23,7 @@
   variables:
     GCP_REGION: "${REGION}"
     GCP_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "GCP_REGION,GCP_INSTANCE_TYPE,GCP_CREDENTIALS,GCP_PROJECT,GCP_NETWORK_TIER,XRAY,XRAY_PORT"
+    PROVIDER_VARS: "GCP_REGION,GCP_INSTANCE_TYPE,GCP_CREDENTIALS,GCP_PROJECT,GCP_NETWORK_TIER,OUTLINE,OVPN,XRAY,XRAY_PORT"
 
 gcp-provision:
   environment:
@@ -53,7 +63,7 @@ gcp-outline-install:
     - job: gcp-provision
       artifacts: true
       optional: false
-  <<: *gcp-rules
+  <<: *gcp-outline-rules
   extends: 
     - .outline-install-template
     - .remote-access-template
@@ -68,7 +78,7 @@ gcp-outline-key-generate:
     - job: gcp-provision
       artifacts: true
       optional: false
-  <<: *gcp-rules
+  <<: *gcp-outline-rules
   extends:
     - .outline-key-template
     - .remote-access-template
@@ -80,7 +90,7 @@ gcp-ovpn-install:
     - job: gcp-provision
       artifacts: true
       optional: false
-  <<: *gcp-rules
+  <<: *gcp-ovpn-rules
   extends:
     - .ovpn-install-template
     - .remote-access-template
@@ -95,7 +105,7 @@ gcp-ovpn-key-generate:
     - job: gcp-provision
       artifacts: true
       optional: false
-  <<: *gcp-rules
+  <<: *gcp-ovpn-rules
   extends:
     - .ovpn-key-template
     - .remote-access-template

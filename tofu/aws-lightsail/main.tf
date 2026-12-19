@@ -32,6 +32,12 @@ resource "random_shuffle" "vpn_ports" {
   }
 }
 
+locals {
+  outline_port  = var.outline ? random_shuffle.vpn_ports.result[0] : null
+  ovpn_port     = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
+  enabled_ports = [for p in [local.outline_port, local.ovpn_port] : p if p != null]
+}
+
 //Create Keypair
 resource "aws_lightsail_key_pair" "vpn-factory-key" {
   name       = "vpn-factory-key-${random_id.suffix.hex}"
@@ -85,7 +91,7 @@ resource "aws_lightsail_instance_public_ports" "vpn-factory-fw" {
 
   // Dynamic TCP VPN Ports
   dynamic "port_info" {
-    for_each = random_shuffle.vpn_ports.result
+    for_each = local.enabled_ports
     content {
       protocol  = "tcp"
       from_port = tonumber(port_info.value)
@@ -96,7 +102,7 @@ resource "aws_lightsail_instance_public_ports" "vpn-factory-fw" {
 
   // Dynamic UDP VPN Ports
   dynamic "port_info" {
-    for_each = random_shuffle.vpn_ports.result
+    for_each = local.enabled_ports
     content {
       protocol  = "udp"
       from_port = tonumber(port_info.value)

@@ -49,6 +49,12 @@ resource "random_shuffle" "vpn_ports" {
   }
 }
 
+locals {
+  outline_port  = var.outline ? random_shuffle.vpn_ports.result[0] : null
+  ovpn_port     = var.ovpn ? random_shuffle.vpn_ports.result[1] : null
+  enabled_ports = [for p in [local.outline_port, local.ovpn_port] : p if p != null]
+}
+
 //Get username from ssh public key
 locals {
   public_key_content = trimspace(file("../../ssh-keys/vpn-factory-key.pub"))
@@ -123,13 +129,19 @@ resource "google_compute_firewall" "vpn-factory-firewall" {
     }
   }
 
-  allow {
-    protocol = "tcp"
-    ports = slice(random_shuffle.vpn_ports.result, 0, 2)
+  dynamic "allow" {
+    for_each = local.enabled_ports
+    content {
+      protocol = "tcp"
+      ports = [tostring(allow.value)]
+    }
   }
 
-  allow {
-    protocol = "udp"
-    ports = slice(random_shuffle.vpn_ports.result, 0, 2)
+  dynamic "allow" {
+    for_each = local.enabled_ports
+    content {
+      protocol = "udp"
+      ports = [tostring(allow.value)]
+    }
   }
 }
