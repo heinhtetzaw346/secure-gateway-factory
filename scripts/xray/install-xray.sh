@@ -259,13 +259,17 @@ chmod 640 "$CONFIG_FILE"
 
 echo "==> [SERVICE] Preparing the log directory..."
 install -d -m 0755 -o "$XRAY_SERVICE_USER" -g "$XRAY_SERVICE_GROUP" /var/log/xray
-if [ -f /var/log/xray/error.log ]; then
-    chown "$XRAY_SERVICE_USER:$XRAY_SERVICE_GROUP" /var/log/xray/error.log
-    chmod 640 /var/log/xray/error.log
-fi
 
 echo "==> [VERIFY] Testing the Xray configuration..."
 "$BINARY" -test -c "$CONFIG_FILE"
+
+# xray -test runs as root and may create error.log as root. Restore ownership
+# after the test so the unprivileged systemd service can write to it.
+echo "==> [SERVICE] Restoring log ownership after config test..."
+install -d -m 0755 -o "$XRAY_SERVICE_USER" -g "$XRAY_SERVICE_GROUP" /var/log/xray
+touch /var/log/xray/error.log
+chown "$XRAY_SERVICE_USER:$XRAY_SERVICE_GROUP" /var/log/xray/error.log
+chmod 640 /var/log/xray/error.log
 
 if [ -f "${STATE_DIR}/xray.pid" ]; then
     LEGACY_PID="$(cat "${STATE_DIR}/xray.pid" 2>/dev/null || true)"
