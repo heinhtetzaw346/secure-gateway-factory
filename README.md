@@ -26,6 +26,7 @@ The pipeline uses upstream open-source installation scripts to deploy the gatewa
 |---|---|---|
 |OpenVPN|[angristan/openvpn-install](https://github.com/angristan/openvpn-install)|[openvpn-install.sh (cad603c)](https://raw.githubusercontent.com/angristan/openvpn-install/cad603c484acab3cfeb53d322e9590d7ff75fe96/openvpn-install.sh)|
 |Outline Server|[Jigsaw-Code/outline-apps](https://github.com/Jigsaw-Code/outline-apps)|[install_server.sh](https://raw.githubusercontent.com/Jigsaw-Code/outline-apps/master/server_manager/install_scripts/install_server.sh)|
+|Xray REALITY|[XTLS/Xray-core](https://github.com/XTLS/Xray-core)|[scripts/xray/install-xray.sh](scripts/xray/install-xray.sh)|
 
 
 
@@ -54,7 +55,7 @@ These are selected when triggering the pipeline via the Gitlab CI dropdown UI.
 |`instance-type`|Provider-specific|VPN server instance type|
 |`outline`|`true`|Enable Outline firewall port and pipeline jobs (`true`/`false`)|
 |`ovpn`|`false`|Enable OpenVPN firewall port and pipeline jobs (`true`/`false`)|
-|`xray`|`false`|Enable TCP port 443 firewall rule for Xray REALITY (`true`/`false`)|
+|`xray`|`false`|Enable Xray REALITY firewall, install, and key-generation jobs (`true`/`false`)|
 
 ### Provider Variables
 
@@ -101,6 +102,18 @@ Configurable when generating Outline client keys in the `outline-key-generate` j
 |Variable|Default|Description|
 |---|---|---|
 |`KEY_NAMES`|`outline-${CI_JOB_ID}`|Comma-separated list of access key names to generate|
+
+### Xray Options
+
+Configurable for the Xray REALITY install and key-generation jobs.
+
+|Variable|Default|Description|
+|---|---|---|
+|`KEY_NAMES`|`xray-${CI_JOB_ID}`|Comma-separated list of client key names to generate|
+|`XRAY_PORT`|`443`|Xray REALITY firewall and inbound port (OpenTofu `xray_port`)|
+|`XRAY_DEST`|`www.cisco.com:443`|TLS camouflage target (`host:port`)|
+|`XRAY_SNI`|`www.cisco.com`|SNI/serverName matching `XRAY_DEST`|
+|`XRAY_VERSION`|latest|Optional Xray release tag to pin (for example `v26.11.9`)|
 
 ### Shared Tools
 

@@ -79,7 +79,7 @@ resource "digitalocean_firewall" "vpn-factory-firewall" {
 
   // Xray REALITY
   dynamic "inbound_rule" {
-    for_each = var.xray ? [443] : []
+    for_each = var.xray ? [var.xray_port] : []
     content {
       protocol         = "tcp"
       port_range       = tostring(inbound_rule.value)

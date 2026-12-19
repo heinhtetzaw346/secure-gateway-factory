@@ -1,0 +1,69 @@
+.xray-install-template:
+  stage: install
+  script:
+    - echo "Sending Xray install script to remote instance"
+    - INFO_FILE="${CI_PROJECT_DIR}/tofu/${PROVIDER}/${CI_PIPELINE_ID}.json"
+    - XRAY_PORT=$(jq -r '.values.outputs.xray_port.value // 443' "${INFO_FILE}")
+    - test -n "${XRAY_PORT}"
+    - scp scripts/xray/install-xray.sh instance:.
+    - ssh instance "XRAY_PORT=${XRAY_PORT} XRAY_DEST=${XRAY_DEST:-www.cisco.com:443} XRAY_SNI=${XRAY_SNI:-www.cisco.com} XRAY_VERSION=${XRAY_VERSION:-} bash install-xray.sh"
+    - echo "Cleaning up install script from remote instance"
+    - ssh instance "rm install-xray.sh"
+
+.xray-key-template:
+  stage: generate
+  image: fureasu346/pipeline-util:v1
+  variables:
+    KEY_NAMES: "xray-${CI_JOB_ID}"
+  script:
+    - echo "Creating keys/xray"
+    - mkdir -p ${CI_PROJECT_DIR}/keys/xray
+    - INFO_FILE="${CI_PROJECT_DIR}/tofu/${PROVIDER}/${CI_PIPELINE_ID}.json"
+    - INSTANCE_IP=$(jq -r '.values.outputs.instance_ip.value // empty' "${INFO_FILE}")
+    - test -n "${INSTANCE_IP}"
+    - echo "Sending key generation script to remote instance"
+    - scp scripts/xray/get-xray-key.sh instance:.
+    - IFS=',' read -ra KEYS <<< "$KEY_NAMES"
+    - |
+      for KEY in "${KEYS[@]}"; do
+        echo "Generating Xray key for $KEY"
+        ssh instance "KEY_NAME=$KEY XRAY_SERVER_IP=$INSTANCE_IP bash get-xray-key.sh"
+        echo "Getting the VLESS link from remote instance"
+        scp instance:~/keys/xray/$KEY.txt ${CI_PROJECT_DIR}/keys/xray/$KEY.txt
+      done
+    - echo "Sending environment information to telegram..."
+    - |
+      curl -s -X POST \
+        -d chat_id="${TELEGRAM_CHAT_ID}" \
+        -d parse_mode="HTML" \
+        -d text="<b>Provider</b> ==> <code>${PROVIDER}</code>
+      <b>Region</b> ==> <code>${REGION}</code>
+      <b>PIPELINE_ID</b> ==> <code>${CI_PIPELINE_ID}</code>
+      <b>Instance_IP</b> ==> <code>${INSTANCE_IP}</code>
+      <b>VPN</b> ==> Xray
+      <i>Keys are as below:</i>" \
+        https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage > /dev/null
+    - echo "Sending keys to telegram..."
+    - declare -a KEY_FILES=($(ls ${CI_PROJECT_DIR}/keys/xray))
+    - |
+      for KEY_FILE in "${KEY_FILES[@]}"; do
+        KEY_NAME="${KEY_FILE%.txt}"
+        KEY=$(cat "${CI_PROJECT_DIR}/keys/xray/${KEY_FILE}")
+        echo "Sending key for ${KEY_NAME}"
+        curl -s -X POST \
+          -d chat_id="${TELEGRAM_CHAT_ID}" \
+          -d text="${KEY_NAME}" \
+          https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage > /dev/null
+        curl -s -X POST \
+          -d chat_id="${TELEGRAM_CHAT_ID}" \
+          -d text="${KEY}" \
+          https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage > /dev/null
+        sleep 2
+      done
+    - echo "Successfully sent keys to telegram"
+    - echo "Cleaning key generation script from remote instance"
+    - ssh instance "rm get-xray-key.sh"
+  artifacts:
+    paths:
+      - ${CI_PROJECT_DIR}/keys/xray
+    expire_in: 30 days

@@ -13,12 +13,17 @@
   - if: '$PROVIDER == "do" && $OVPN == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
     when: manual
 
+.do-xray-rules: &do-xray-rules
+  rules:
+  - if: '$PROVIDER == "do" && $XRAY == "true" && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+    when: manual
+
 .do-tofu-template:
   <<: *do-rules
   variables:
     DO_REGION: "${REGION}"
     DO_INSTANCE_TYPE: "${INSTANCE_TYPE}"
-    PROVIDER_VARS: "DO_REGION,DO_INSTANCE_TYPE,DO_TOKEN,DO_IMPORT_SSH_KEY,OUTLINE,OVPN,XRAY"
+    PROVIDER_VARS: "DO_REGION,DO_INSTANCE_TYPE,DO_TOKEN,DO_IMPORT_SSH_KEY,OUTLINE,OVPN,XRAY,XRAY_PORT"
 
 do-provision:
   environment:
@@ -103,6 +108,33 @@ do-ovpn-key-generate:
   <<: *do-ovpn-rules
   extends:
     - .ovpn-key-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $DO_SSH_USER
+
+do-xray-install:
+  needs:
+    - job: do-provision
+      artifacts: true
+      optional: false
+  <<: *do-xray-rules
+  extends:
+    - .xray-install-template
+    - .remote-access-template
+  variables:
+    SSH_USER: $DO_SSH_USER
+
+do-xray-key-generate:
+  needs:
+    - job: do-xray-install
+      artifacts: false
+      optional: false
+    - job: do-provision
+      artifacts: true
+      optional: false
+  <<: *do-xray-rules
+  extends:
+    - .xray-key-template
     - .remote-access-template
   variables:
     SSH_USER: $DO_SSH_USER

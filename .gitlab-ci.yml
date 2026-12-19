@@ -60,17 +60,17 @@ spec:
     outline:
       type: string
       default: 'true'
-      description: "Enable Outline firewall port and pipeline jobs"
+      description: "Enable Outline and related pipeline jobs"
       options: ['true', 'false']
     ovpn:
       type: string
       default: 'false'
-      description: "Enable OpenVPN firewall port and pipeline jobs"
+      description: "Enable OpenVPN and related pipeline jobs"
       options: ['true', 'false']
     xray:
       type: string
       default: 'false'
-      description: "Enable TCP 443 firewall port for Xray REALITY"
+      description: "Enable TCP 443 Xray REALITY and related pipeline jobs"
       options: ['true', 'false']
 ---
 stages:

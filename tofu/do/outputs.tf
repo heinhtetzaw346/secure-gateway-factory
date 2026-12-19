@@ -29,3 +29,7 @@ output "ovpn" {
 output "xray" {
   value = var.xray
 }
+
+output "xray_port" {
+  value = var.xray_port
+}
