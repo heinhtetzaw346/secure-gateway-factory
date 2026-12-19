@@ -4,9 +4,10 @@ mkdir -p $HOME/ovpn
 LOG_FILE="$HOME/ovpn/ovpn.log"
 INSTALL_FILE="$HOME/ovpn/openvpn-install.sh"
 
+OVPN_CLIENT_TO_CLIENT="${OVPN_CLIENT_TO_CLIENT:-false}"
+
 echo "==> [CONFIG] Checking required variables..."
 : "${OVPN_PORT:?Error: OVPN_PORT environment variable is not set}"
-: "${OVPN_CLIENT_TO_CLIENT:?Error: OVPN_CLIENT_TO_CLIENT environment variable is not set}"
 
 echo "==> [DOWNLOAD] Fetching OVPN installation script..."
 if ! curl -sSL https://raw.githubusercontent.com/angristan/openvpn-install/cad603c484acab3cfeb53d322e9590d7ff75fe96/openvpn-install.sh -o $INSTALL_FILE; then
